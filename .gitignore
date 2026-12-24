@@ -1,0 +1,5 @@
+node_modules/
+*.jsonl
+.env
+.env.*
+.DS_Store

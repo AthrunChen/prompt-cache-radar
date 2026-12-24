@@ -1,0 +1,34 @@
+{
+  "name": "prompt-cache-radar",
+  "version": "1.0.0",
+  "description": "Zero-dependency local diagnostic proxy & MCP server inspecting Anthropic/OpenAI prompt cache hit rates, prefix drift causes, and token savings for coding agents.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "prompt-cache-radar": "./bin/prompt-cache-radar.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node bin/prompt-cache-radar.mjs start",
+    "demo": "node bin/prompt-cache-radar.mjs demo"
+  },
+  "keywords": [
+    "prompt-caching",
+    "claude-code",
+    "codex",
+    "openai",
+    "anthropic",
+    "mcp",
+    "llm-proxy",
+    "developer-tools",
+    "ainestra"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AthrunChen/prompt-cache-radar.git"
+  },
+  "homepage": "https://github.com/AthrunChen/prompt-cache-radar#readme"
+}

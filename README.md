@@ -1,0 +1,107 @@
+# Prompt Cache Radar
+
+Zero-dependency local diagnostic proxy, CLI scorecard generator, and MCP server that inspects **Anthropic** (`/v1/messages`) and **OpenAI** (`/v1/chat/completions`, `/v1/responses`) prompt-cache hit rates, pinpoints prefix-drift cache busts, and estimates token savings for coding agents (**Claude Code**, **Codex CLI**, **Cline**, **Cursor**).
+
+> Works out of the box with **zero `npm install`** on Node.js 20+ and pairs seamlessly with [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=prompt-cache-radar) (single API key for OpenAI, Anthropic, and Gemini endpoints — see [API docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=prompt-cache-radar)).
+
+## Why Prompt Cache Radar?
+
+Silent prompt-cache misses can multiply coding-agent API bills by 5×–10× without throwing an error. Prompt Cache Radar sits on `127.0.0.1`, streams SSE responses untouched, and flags the exact structural cause whenever your prefix cache breaks:
+
+| Diagnostic Code | What It Catches |
+| --- | --- |
+| `missing_cache_control` | Anthropic request ≥ 1,024 input tokens with `0` `cache_control` breakpoints |
+| `system_prompt_drift` | System prompt hash changed between consecutive turns (e.g., injected timestamps) |
+| `tool_order_changed` | Tool definitions are identical, but array order shifted (busting KV prefix) |
+| `tool_schema_drift` | Tool schemas mutated mid-session |
+| `model_switched` | Model changed mid-session, resetting model-scoped prefix cache |
+
+- **Privacy-first**: `Authorization` and `x-api-key` headers are forwarded in memory only and **never** written to logs, stats, or MCP outputs. Prompt content is hashed locally via SHA-256 and never persisted.
+
+## Quick Start (No npm Registry Required)
+
+Run directly from GitHub with Node.js 20+:
+
+```bash
+# Instant offline demo scorecard
+npx -y github:AthrunChen/prompt-cache-radar demo
+
+# Start local diagnostic proxy forwarding to Ainestra Cloud (or any OpenAI/Anthropic gateway)
+npx -y github:AthrunChen/prompt-cache-radar start \
+  --port 8787 \
+  --upstream https://api.ainestracloud.com \
+  --log ./cache-trace.jsonl
+```
+
+Or clone and run with zero installs:
+
+```bash
+git clone https://github.com/AthrunChen/prompt-cache-radar.git
+cd prompt-cache-radar
+node bin/prompt-cache-radar.mjs start --port 8787 --upstream https://api.ainestracloud.com
+```
+
+### Point Your Coding Agent at the Local Proxy
+
+**Claude Code** (Anthropic `/v1/messages` lane):
+
+```bash
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8787"
+export ANTHROPIC_AUTH_TOKEN="<YOUR_API_KEY>"
+claude
+```
+
+**Codex CLI / OpenAI SDK** (OpenAI `/v1/chat/completions` & `/v1/responses` lane):
+
+```bash
+export OPENAI_BASE_URL="http://127.0.0.1:8787/v1"
+export OPENAI_API_KEY="<YOUR_API_KEY>"
+```
+
+### Inspect Live Stats & Generate Scorecards
+
+```bash
+# Live JSON summary & recent turns
+curl -s http://127.0.0.1:8787/_radar/stats
+
+# Live Markdown report
+curl -s http://127.0.0.1:8787/_radar/report
+
+# Offline scorecard from a recorded trace
+npx -y github:AthrunChen/prompt-cache-radar report ./cache-trace.jsonl --format md
+```
+
+## Built-in MCP Server
+
+Expose `inspect_cache_stats`, `diagnose_cache_misses`, and `estimate_cache_savings` to your MCP-compatible editor or agent:
+
+```json
+{
+  "mcpServers": {
+    "prompt-cache-radar": {
+      "command": "npx",
+      "args": ["-y", "github:AthrunChen/prompt-cache-radar", "mcp"]
+    }
+  }
+}
+```
+
+## Testing
+
+```bash
+npm test
+```
+
+All tests use Node's built-in `node:test` runner with a local mock upstream server — zero external dependencies or live API keys required.
+
+## Related Open-Source Tools
+
+- [ainestra-multimodal-mcp](https://github.com/AthrunChen/ainestra-multimodal-mcp) — MCP server for unified image, video, music, and 3D generation
+- [ainestra-cli](https://github.com/AthrunChen/ainestra-cli) — Terminal CLI for multi-vendor LLM chat and multimodal workflows
+- [ai-model-price-bench](https://github.com/AthrunChen/ai-model-price-bench) — Real-time LLM pricing & latency benchmarking CLI
+- [coding-agent-env-setup](https://github.com/AthrunChen/coding-agent-env-setup) — One-command config doctor for Claude Code, Codex, Cline, and OpenCode
+- [storyboard-asset-kit](https://github.com/AthrunChen/storyboard-asset-kit) — Multimodal storyboard-to-video asset pipeline CLI
+
+## License
+
+MIT © 2026 AthrunChen
