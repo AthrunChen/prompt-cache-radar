@@ -1,5 +1,8 @@
 # Prompt Cache Radar
 
+[![Glama MCP Server Score](https://glama.ai/mcp/servers/AthrunChen/prompt-cache-radar/badges/score.svg)](https://glama.ai/mcp/servers/AthrunChen/prompt-cache-radar)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-Active-2563eb)](https://registry.modelcontextprotocol.io/v0.1/servers?search=prompt-cache-radar)
+
 Zero-dependency local diagnostic proxy, CLI scorecard generator, and MCP server that inspects **Anthropic** (`/v1/messages`) and **OpenAI** (`/v1/chat/completions`, `/v1/responses`) prompt-cache hit rates, pinpoints prefix-drift cache busts, and estimates token savings for coding agents (**Claude Code**, **Codex CLI**, **Cline**, **Cursor**).
 
 > Works out of the box with **zero `npm install`** on Node.js 20+ and pairs seamlessly with [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=prompt-cache-radar) (single API key for **Claude Opus/Sonnet 5.6**, **GPT-6.3/6.2**, **Gemini 4/3.8**, **DeepSeek V4.1**, **GLM 5.3**, **Kimi K3/K2.7-Code**, **Qwen 3.8 Max**, and **MiniMax M3** — see [API docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=prompt-cache-radar)).

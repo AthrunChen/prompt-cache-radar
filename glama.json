@@ -1,0 +1,7 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": ["AthrunChen"],
+  "name": "prompt-cache-radar",
+  "homepage": "https://github.com/AthrunChen/prompt-cache-radar",
+  "documentation": "https://docs.ainestracloud.com/"
+}
