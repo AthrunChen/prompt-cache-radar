@@ -130,14 +130,20 @@ test('CacheRadarSession diagnoses missing_cache_control, system_prompt_drift, to
   assert.ok(codes.includes('tool_order_changed'));
 });
 
-test('estimateTurnCost computes positive savings on high cache read hits', () => {
+test('estimateTurnCost computes positive savings on high cache read hits across frontier models', () => {
   const est = estimateTurnCost(
     { uncachedInputTokens: 1000, cacheReadTokens: 99_000, cacheWriteTokens: 0, outputTokens: 500 },
-    'claude-fable-5'
+    'claude-sonnet-5-6'
   );
-  assert.equal(est.rateModel, 'claude-fable-5');
+  assert.equal(est.rateModel, 'claude-sonnet-5-6');
   assert.ok(est.netSavingsUsd > 0.25, `expected savings > $0.25, got ${est.netSavingsUsd}`);
   assert.ok(est.actualUsd < est.baselineUsd);
+
+  for (const modelId of ['claude-opus-5-6', 'gpt-6.3-astra', 'gemini-4-carbon', 'deepseek-v4.1-flash', 'glm-5.3-flash', 'qwen-3.8-max', 'minimax-m3']) {
+    const r = estimateTurnCost({ uncachedInputTokens: 1000, cacheReadTokens: 50_000, cacheWriteTokens: 0, outputTokens: 200 }, modelId);
+    assert.equal(r.rateModel, modelId);
+    assert.ok(r.netSavingsUsd > 0);
+  }
 });
 
 test('end-to-end proxy forwards SSE + JSON, records stats, and never leaks auth secrets to logs', async () => {
