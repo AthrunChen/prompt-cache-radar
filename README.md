@@ -91,6 +91,15 @@ Expose `inspect_cache_stats`, `diagnose_cache_misses`, and `estimate_cache_savin
 }
 ```
 
+
+### Docker (GHCR)
+
+Run the published multi-arch (`linux/amd64`, `linux/arm64`) OCI container image directly:
+
+```bash
+docker run --rm -i ghcr.io/athrunchen/prompt-cache-radar:latest
+```
+
 ## Testing
 
 ```bash

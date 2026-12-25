@@ -1,0 +1,84 @@
+name: Publish Container Image (GHCR)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - package.json
+      - bin/**
+      - src/**
+      - .github/workflows/publish-ghcr.yml
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract package metadata
+        id: meta
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          IMAGE="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+
+      - name: Build local image for smoke test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          provenance: false
+          sbom: false
+          tags: ${{ steps.meta.outputs.image }}:smoke
+
+      - name: Offline MCP stdio smoke test inside container
+        run: |
+          printf '%s\n%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci-smoke","version":"1.0"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+          | docker run --rm -i "${{ steps.meta.outputs.image }}:smoke" \
+          | node -e '
+              const fs = require("fs");
+              const lines = fs.readFileSync(0, "utf8").trim().split(/\r?\n/).map(JSON.parse);
+              if (lines.length < 2) throw new Error("Expected 2 JSON-RPC responses");
+              if (lines[0].result?.protocolVersion !== "2025-03-26") throw new Error("Unexpected protocolVersion");
+              const tools = lines[1].result?.tools || [];
+              if (tools.length !== 3) throw new Error("Expected 3 MCP tools, got " + tools.length);
+              console.log("Container MCP smoke test PASS:", tools.length, "tools");
+            '
+
+      - name: Push OCI image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          provenance: false
+          sbom: false
+          platforms: linux/amd64,linux/arm64
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=MIT
+            io.modelcontextprotocol.server.name=io.github.AthrunChen/prompt-cache-radar
+          tags: |
+            ${{ steps.meta.outputs.image }}:latest
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
