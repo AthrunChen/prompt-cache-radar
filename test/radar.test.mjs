@@ -212,8 +212,19 @@ test('end-to-end proxy forwards SSE + JSON, records stats, and never leaks auth 
     assert.equal(healthJson.turns, 1);
 
     // Verify MCP tools against the recorded JSONL log
-    const initResp = handleMcpRequest({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+    const initResp = handleMcpRequest({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } });
     assert.equal(initResp.result.serverInfo.name, 'prompt-cache-radar');
+    assert.equal(initResp.result.protocolVersion, '2025-03-26');
+    const listResp = handleMcpRequest({ jsonrpc: '2.0', id: 10, method: 'tools/list' });
+    assert.equal(listResp.result.tools.length, 3);
+    for (const tool of listResp.result.tools) {
+      assert.equal(tool.annotations.readOnlyHint, true);
+      assert.equal(tool.inputSchema.additionalProperties, false);
+    }
+    const srv = JSON.parse(fs.readFileSync(path.resolve('server.json'), 'utf8'));
+    assert.equal(srv.name, 'io.github.AthrunChen/prompt-cache-radar');
+    assert.equal(srv.packages[0].registryType, 'mcpb');
+    assert.match(srv.packages[0].fileSha256, /^[a-f0-9]{64}$/);
 
     const statsTool = handleMcpRequest({
       jsonrpc: '2.0',

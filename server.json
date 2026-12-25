@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AthrunChen/prompt-cache-radar",
+  "title": "Prompt Cache Radar MCP",
+  "description": "Inspect Anthropic/OpenAI prompt-cache hit rates, prefix drift causes & USD savings via MCP.",
+  "websiteUrl": "https://github.com/AthrunChen/prompt-cache-radar",
+  "repository": {
+    "url": "https://github.com/AthrunChen/prompt-cache-radar",
+    "source": "github"
+  },
+  "version": "1.1.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/AthrunChen/prompt-cache-radar/releases/download/v1.1.0/prompt-cache-radar.mcpb",
+      "version": "1.1.0",
+      "fileSha256": "a8c59404a67c2a3e843c5d992495d62ab58c375452baf9b3ccbaf7c8349fe8cb",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

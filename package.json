@@ -1,6 +1,6 @@
 {
   "name": "prompt-cache-radar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency local diagnostic proxy & MCP server inspecting Anthropic/OpenAI prompt cache hit rates, prefix drift causes, and token savings for coding agents.",
   "type": "module",
   "license": "MIT",
@@ -12,6 +12,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "build:mcpb": "node scripts/build-mcpb.mjs",
     "start": "node bin/prompt-cache-radar.mjs start",
     "demo": "node bin/prompt-cache-radar.mjs demo"
   },

@@ -71,9 +71,11 @@ curl -s http://127.0.0.1:8787/_radar/report
 npx -y github:AthrunChen/prompt-cache-radar report ./cache-trace.jsonl --format md
 ```
 
-## Built-in MCP Server
+## Built-in MCP Server (Official MCP Registry & `.mcpb` Bundle)
 
-Expose `inspect_cache_stats`, `diagnose_cache_misses`, and `estimate_cache_savings` to your MCP-compatible editor or agent:
+Published on the **Official MCP Registry** as `io.github.AthrunChen/prompt-cache-radar` ([registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=prompt-cache-radar)) with a one-click SHA-256 verified `.mcpb` Desktop Extension bundle on [GitHub Releases](https://github.com/AthrunChen/prompt-cache-radar/releases/latest).
+
+Expose `inspect_cache_stats`, `diagnose_cache_misses`, and `estimate_cache_savings` (MCP `2025-03-26` with full tool annotations) to your MCP-compatible editor or agent:
 
 ```json
 {

@@ -4,7 +4,7 @@ import { CacheRadarSession, fingerprintRequest } from '../src/analyzer.mjs';
 import { createRadarProxyServer } from '../src/proxy.mjs';
 import { runMcpStdioServer } from '../src/mcp.mjs';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -59,19 +59,19 @@ function runDemo() {
     pathname: '/v1/messages',
     latencyMs: 640,
     fingerprint: fingerprintRequest('/v1/messages', {
-      model: 'claude-fable-5',
+      model: 'claude-sonnet-5-6',
       system: [{ type: 'text', text: 'You are a senior engineer.', cache_control: { type: 'ephemeral' } }],
       tools: baseTools,
       messages: [{ role: 'user', content: 'Inspect auth middleware' }]
     }),
-    usage: { model: 'claude-fable-5', uncachedInputTokens: 1200, cacheWriteTokens: 18000, cacheReadTokens: 0, outputTokens: 320 }
+    usage: { model: 'claude-sonnet-5-6', uncachedInputTokens: 1200, cacheWriteTokens: 18000, cacheReadTokens: 0, outputTokens: 320 }
   });
 
   session.recordTurn({
     pathname: '/v1/messages',
     latencyMs: 410,
     fingerprint: fingerprintRequest('/v1/messages', {
-      model: 'claude-fable-5',
+      model: 'claude-sonnet-5-6',
       system: [{ type: 'text', text: 'You are a senior engineer.', cache_control: { type: 'ephemeral' } }],
       tools: baseTools,
       messages: [
@@ -80,19 +80,19 @@ function runDemo() {
         { role: 'user', content: 'Add unit tests' }
       ]
     }),
-    usage: { model: 'claude-fable-5', uncachedInputTokens: 450, cacheWriteTokens: 0, cacheReadTokens: 19200, outputTokens: 510 }
+    usage: { model: 'claude-sonnet-5-6', uncachedInputTokens: 450, cacheWriteTokens: 0, cacheReadTokens: 19200, outputTokens: 510 }
   });
 
   session.recordTurn({
     pathname: '/v1/messages',
     latencyMs: 790,
     fingerprint: fingerprintRequest('/v1/messages', {
-      model: 'claude-fable-5',
+      model: 'claude-sonnet-5-6',
       system: [{ type: 'text', text: 'You are a senior engineer. Now=2026-12-25T00:15Z', cache_control: { type: 'ephemeral' } }],
       tools: [...baseTools].reverse(),
       messages: [{ role: 'user', content: 'Fix lint error' }]
     }),
-    usage: { model: 'claude-fable-5', uncachedInputTokens: 19800, cacheWriteTokens: 0, cacheReadTokens: 0, outputTokens: 210 }
+    usage: { model: 'claude-sonnet-5-6', uncachedInputTokens: 19800, cacheWriteTokens: 0, cacheReadTokens: 0, outputTokens: 210 }
   });
 
   console.log(session.formatMarkdownReport());

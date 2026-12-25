@@ -3,17 +3,28 @@ import readline from 'node:readline';
 import { CacheRadarSession } from './analyzer.mjs';
 import { estimateTurnCost } from './pricing.mjs';
 
+const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'];
+const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
+
 const SERVER_INFO = {
   name: 'prompt-cache-radar',
-  version: '1.0.0'
+  version: '1.1.0'
 };
 
 export const MCP_TOOLS = [
   {
     name: 'inspect_cache_stats',
     description: 'Read a Prompt Cache Radar JSONL trace file and return overall cache hit rate, token totals, per-model breakdown, and estimated USD savings.',
+    annotations: {
+      title: 'Inspect Prompt Cache Stats',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         log_path: { type: 'string', description: 'Path to a prompt-cache-radar JSONL trace file.' }
       },
@@ -23,8 +34,16 @@ export const MCP_TOOLS = [
   {
     name: 'diagnose_cache_misses',
     description: 'Inspect a Prompt Cache Radar JSONL trace file and list all detected cache-bust root causes (system_prompt_drift, tool_order_changed, tool_schema_drift, missing_cache_control, model_switched).',
+    annotations: {
+      title: 'Diagnose Prompt Cache Misses',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
         log_path: { type: 'string', description: 'Path to a prompt-cache-radar JSONL trace file.' }
       },
@@ -34,10 +53,18 @@ export const MCP_TOOLS = [
   {
     name: 'estimate_cache_savings',
     description: 'Calculate estimated USD spend and net savings for a given model and token breakdown (uncached input, cache read, cache write, output).',
+    annotations: {
+      title: 'Estimate Prompt Cache USD Savings',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     inputSchema: {
       type: 'object',
+      additionalProperties: false,
       properties: {
-        model: { type: 'string', description: 'Model ID (e.g., claude-fable-5, gpt-5.6-sol, deepseek-v4-pro).' },
+        model: { type: 'string', description: 'Model ID (e.g., claude-sonnet-5-6, claude-opus-5-6, gpt-6.3-astra, gemini-4-carbon, deepseek-v4.1-flash).' },
         uncached_input_tokens: { type: 'number', description: 'Uncached input tokens.' },
         cache_read_tokens: { type: 'number', description: 'Cached input tokens read from KV cache.' },
         cache_write_tokens: { type: 'number', description: 'Tokens written to cache (Anthropic).' },
@@ -67,11 +94,15 @@ export function handleMcpRequest(msg) {
   if (method === 'notifications/initialized') return null;
 
   if (method === 'initialize') {
+    const requested = params?.protocolVersion;
+    const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(requested)
+      ? requested
+      : DEFAULT_PROTOCOL_VERSION;
     return {
       jsonrpc: '2.0',
       id,
       result: {
-        protocolVersion: '2024-11-05',
+        protocolVersion,
         capabilities: { tools: {} },
         serverInfo: SERVER_INFO
       }

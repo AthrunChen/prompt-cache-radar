@@ -1,0 +1,36 @@
+{
+  "manifest_version": "0.3",
+  "name": "prompt-cache-radar",
+  "display_name": "Prompt Cache Radar MCP",
+  "version": "1.1.0",
+  "description": "Inspect Anthropic/OpenAI prompt-cache hit rates, prefix drift causes & USD savings via MCP.",
+  "author": {
+    "name": "AthrunChen",
+    "url": "https://github.com/AthrunChen"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AthrunChen/prompt-cache-radar"
+  },
+  "homepage": "https://github.com/AthrunChen/prompt-cache-radar",
+  "documentation": "https://docs.ainestracloud.com/",
+  "license": "MIT",
+  "keywords": ["mcp", "prompt-caching", "claude-code", "codex", "llm-cost", "diagnostics"],
+  "server": {
+    "type": "node",
+    "entry_point": "bin/prompt-cache-radar.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/prompt-cache-radar.mjs", "mcp"]
+    }
+  },
+  "tools": [
+    { "name": "inspect_cache_stats", "description": "Read a JSONL cache trace and return hit rates, token totals, and USD savings." },
+    { "name": "diagnose_cache_misses", "description": "Identify root causes of prefix cache busts (drift, tool reorder, model switch)." },
+    { "name": "estimate_cache_savings", "description": "Calculate prompt-cache USD savings across 2026-12 frontier models." }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": ">=20.0.0" }
+  }
+}
