@@ -2,6 +2,8 @@
 
 [![Glama MCP Server Score](https://glama.ai/mcp/servers/AthrunChen/prompt-cache-radar/badges/score.svg)](https://glama.ai/mcp/servers/AthrunChen/prompt-cache-radar)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-Active-2563eb)](https://registry.modelcontextprotocol.io/v0.1/servers?search=prompt-cache-radar)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-athrunchen-prompt-cache-radar-3153826f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-athrunchen-prompt-cache-radar-3153826f)
+
 
 Zero-dependency local diagnostic proxy, CLI scorecard generator, and MCP server that inspects **Anthropic** (`/v1/messages`) and **OpenAI** (`/v1/chat/completions`, `/v1/responses`) prompt-cache hit rates, pinpoints prefix-drift cache busts, and estimates token savings for coding agents (**Claude Code**, **Codex CLI**, **Cline**, **Cursor**).
 
