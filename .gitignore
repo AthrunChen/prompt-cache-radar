@@ -1,6 +1,7 @@
 node_modules/
 dist/
 *.jsonl
+!examples/*.jsonl
 .env
 .env.*
 .DS_Store

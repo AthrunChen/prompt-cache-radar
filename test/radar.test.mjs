@@ -252,3 +252,67 @@ test('end-to-end proxy forwards SSE + JSON, records stats, and never leaks auth 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('MCP prompts/list & prompts/get expose 3 coding-agent cache audit prompts', () => {
+  const initResp = handleMcpRequest({ jsonrpc: '2.0', id: 20, method: 'initialize', params: { protocolVersion: '2025-03-26' } });
+  assert.deepEqual(initResp.result.capabilities.prompts, { listChanged: false });
+
+  const listResp = handleMcpRequest({ jsonrpc: '2.0', id: 21, method: 'prompts/list' });
+  assert.equal(listResp.result.prompts.length, 3);
+  assert.deepEqual(
+    listResp.result.prompts.map((p) => p.name),
+    ['audit_coding_agent_cache_trace', 'fix_claude_code_prompt_cache_bust', 'model_cache_savings_benchmark']
+  );
+
+  const got = handleMcpRequest({
+    jsonrpc: '2.0',
+    id: 22,
+    method: 'prompts/get',
+    params: {
+      name: 'audit_coding_agent_cache_trace',
+      arguments: {
+        log_path: './examples/coding-agent-cache-bust-sample.jsonl',
+        target_hit_rate_pct: '90'
+      }
+    }
+  });
+  assert.equal(got.result.messages.length, 1);
+  assert.match(got.result.messages[0].content.text, /90%/);
+  assert.match(got.result.messages[0].content.text, /utm_campaign=prompt-cache-radar/);
+
+  const unknown = handleMcpRequest({
+    jsonrpc: '2.0',
+    id: 23,
+    method: 'prompts/get',
+    params: { name: 'nonexistent_prompt' }
+  });
+  assert.equal(unknown.error.code, -32602);
+});
+
+test('bundled sample JSONL trace and MCP client configs validate cleanly offline', () => {
+  for (const cfg of ['claude-desktop.json', 'cursor-mcp.json', 'cline-mcp.json', 'docker-ghcr-mcp.json']) {
+    const parsed = JSON.parse(fs.readFileSync(path.resolve('configs', cfg), 'utf8'));
+    assert.ok(parsed.mcpServers['prompt-cache-radar'], `${cfg} missing prompt-cache-radar entry`);
+  }
+
+  const samplePath = path.resolve('examples/coding-agent-cache-bust-sample.jsonl');
+  const statsRes = handleMcpRequest({
+    jsonrpc: '2.0',
+    id: 30,
+    method: 'tools/call',
+    params: { name: 'inspect_cache_stats', arguments: { log_path: samplePath } }
+  });
+  const summary = JSON.parse(statsRes.result.content[0].text);
+  assert.equal(summary.turns, 4);
+  assert.ok(summary.netSavingsUsd > 0.09);
+
+  const diagRes = handleMcpRequest({
+    jsonrpc: '2.0',
+    id: 31,
+    method: 'tools/call',
+    params: { name: 'diagnose_cache_misses', arguments: { log_path: samplePath } }
+  });
+  const diag = JSON.parse(diagRes.result.content[0].text);
+  assert.equal(diag.totalTurns, 4);
+  assert.equal(diag.findings.length, 2);
+});

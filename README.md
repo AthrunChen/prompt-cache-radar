@@ -1,5 +1,7 @@
 # Prompt Cache Radar
 
+**English** | [简体中文](./README.zh-CN.md)
+
 [![Glama MCP Server Score](https://glama.ai/mcp/servers/AthrunChen/prompt-cache-radar/badges/score.svg)](https://glama.ai/mcp/servers/AthrunChen/prompt-cache-radar)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-Active-2563eb)](https://registry.modelcontextprotocol.io/v0.1/servers?search=prompt-cache-radar)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-athrunchen-prompt-cache-radar-3153826f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-athrunchen-prompt-cache-radar-3153826f)
@@ -76,11 +78,30 @@ curl -s http://127.0.0.1:8787/_radar/report
 npx -y github:AthrunChen/prompt-cache-radar report ./cache-trace.jsonl --format md
 ```
 
+## 1-Click Sample Trace Walkthrough (`examples/`)
+
+Inspect the bundled 4-turn sanitized trace [`examples/coding-agent-cache-bust-sample.jsonl`](./examples/coding-agent-cache-bust-sample.jsonl) (demonstrating `missing_cache_control`, `system_prompt_drift`, `tool_order_changed`, and 92.5% cache recovery across `claude-sonnet-5-6` & `gpt-6.3-astra`) with zero live keys:
+
+```bash
+node bin/prompt-cache-radar.mjs report examples/coding-agent-cache-bust-sample.jsonl --format md
+```
+
+> Verify live multi-protocol cache passthrough with a single key on [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=prompt-cache-radar) · [Public Pricing](https://ainestracloud.com/pricing/?utm_source=github&utm_medium=oss&utm_campaign=prompt-cache-radar)
+
 ## Built-in MCP Server (Official MCP Registry & `.mcpb` Bundle)
 
 Published on the **Official MCP Registry** as `io.github.AthrunChen/prompt-cache-radar` ([registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=prompt-cache-radar)) with a one-click SHA-256 verified `.mcpb` Desktop Extension bundle on [GitHub Releases](https://github.com/AthrunChen/prompt-cache-radar/releases/latest).
 
-Expose `inspect_cache_stats`, `diagnose_cache_misses`, and `estimate_cache_savings` (MCP `2025-03-26` with full tool annotations) to your MCP-compatible editor or agent:
+Exposes **3 annotated read-only tools** (`inspect_cache_stats`, `diagnose_cache_misses`, `estimate_cache_savings`) and **3 MCP Audit Prompts** (`prompts/list` & `prompts/get` on MCP `2025-03-26`):
+- `audit_coding_agent_cache_trace` — Full 3-step hit-rate, root-cause & USD recovery audit on any JSONL trace
+- `fix_claude_code_prompt_cache_bust` — Remediation guide for Anthropic `/v1/messages` `cache_control` & tool-order busts
+- `model_cache_savings_benchmark` — Side-by-side cache savings table across Claude 5.6, GPT-6.3, Gemini 4 & DeepSeek V4.1
+
+Copy-paste client configs are bundled in [`configs/`](./configs/):
+- [`configs/claude-desktop.json`](./configs/claude-desktop.json)
+- [`configs/cursor-mcp.json`](./configs/cursor-mcp.json)
+- [`configs/cline-mcp.json`](./configs/cline-mcp.json)
+- [`configs/docker-ghcr-mcp.json`](./configs/docker-ghcr-mcp.json)
 
 ```json
 {

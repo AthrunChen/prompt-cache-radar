@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "prompt-cache-radar": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "-v",
+        "${workspaceFolder}:/work:ro",
+        "ghcr.io/athrunchen/prompt-cache-radar:latest"
+      ]
+    }
+  }
+}

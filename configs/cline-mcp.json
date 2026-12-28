@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "prompt-cache-radar": {
+      "command": "npx",
+      "args": ["-y", "github:AthrunChen/prompt-cache-radar", "mcp"],
+      "disabled": false,
+      "autoApprove": [
+        "inspect_cache_stats",
+        "diagnose_cache_misses",
+        "estimate_cache_savings"
+      ]
+    }
+  }
+}
